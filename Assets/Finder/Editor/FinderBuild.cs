@@ -186,7 +186,7 @@ public static class FinderBuild {
                 case 'A':Add("Box",a+7,.65f);Add("Plate",a+12,.16f);Add("Mirror",a+17,.83f);Gate(22);L(14,1);break;
             }
             if(group==game.layout.Length-1){Add("Seed",a+26,.98f);Add("Door",a+28,2.25f);}
-            else {L(26,1.1f);if(group%2==1){Step(24,2,3);L(25,3.2f);}}
+            else {L(group%2==1?28.5f:26,1.1f);if(group%2==1){Step(24,2,3);L(25,3.2f);}}
         }
         var rb=map.gameObject.AddComponent<Rigidbody2D>();rb.bodyType=RigidbodyType2D.Static;
         var composite=map.gameObject.AddComponent<CompositeCollider2D>();composite.sharedMaterial=smooth;

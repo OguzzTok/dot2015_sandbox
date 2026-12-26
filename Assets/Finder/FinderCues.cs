@@ -76,7 +76,7 @@ public partial class FinderGame {
             if(pip.grounded&&u<9)return At("SPACE",T("Basılı tut ve zıpla","Hold to jump"),9.7f,3.65f);
             if(pip.grounded&&u>12&&u<19&&!jumped)return At("SPACE",T("Zıpla","Jump"),19,3.9f);
         }
-        if(u>20&&u<27&&local.Any(r=>r.kind=="Leaf"&&r.home.x%30==25&&r.home.y>3&&r.state==0&&r.gameObject.activeSelf))
+        if(u>20&&u<27&&!GateLocked(zone)&&local.Any(r=>r.kind=="Leaf"&&r.home.x%30==25&&r.home.y>3&&r.state==0&&r.gameObject.activeSelf))
             return At("F",T("Gizli yaprak","Hidden leaf"),25,4.04f);
         foreach(var r in local){
             float x=r.home.x%30,dist=Vector2.Distance(pos,r.transform.position);
@@ -84,7 +84,8 @@ public partial class FinderGame {
             switch(r.kind){
             case "Mirror":
                 if(r.state==2||dist>5.7f)break;
-                if(r.state==1)return At("F",T("Işığı yansıt","Reflect light"),x,2.43f);
+                if(r.state==1&&dist<3)return At("F",T("Işığı yansıt","Reflect light"),x,2.43f);
+                if(r.state==1)return At("",T("Aynaya yaklaş","Approach mirror"),x,2.43f);
                 if(dist<1.75f)return At("E",T("Aynayı çevir","Turn mirror"),x,2.43f);
                 if(u<x-1.4f)return At("",T("Aynaya yaklaş","Approach mirror"),x,2.43f);
                 break;

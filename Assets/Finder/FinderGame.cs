@@ -181,7 +181,7 @@ public partial class FinderGame : MonoBehaviour
                     break;
                 case "Beacon":
                     if(puzzle=='C'&&r.home.x%30>5){
-                        if(dist<1.7f&&use&&GateLocked(r.group)){
+                        if(dist<1.7f&&use&&r.timer<=0&&GateLocked(r.group)){
                             r.timer=4.5f;Sfx(2);Burst(p,amber,9);
                         }
                         if(r.timer>0){
@@ -219,7 +219,6 @@ public partial class FinderGame : MonoBehaviour
                     }break;
                 case "Door":
                     if(dx<2.1f){
-
                         if(seed&&use)Finish();
                     }break;
             }

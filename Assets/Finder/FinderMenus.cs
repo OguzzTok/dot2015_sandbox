@@ -119,7 +119,9 @@ public partial class FinderGame {
             float y=save?274:296;
             if(save){
                 if(Choice(T("Devam Et","Continue"),y,941))Load(Get("level"),"resume");
-                TextAt(Titles[Mathf.Clamp(Get("level"),0,2)],741,y+42,400,28,16,mist);
+                int stone=Get("cp");
+                string progress=stone>0?T("   ·   Kontrol noktası ","   ·   Checkpoint ")+stone:"";
+                TextAt(Titles[Mathf.Clamp(Get("level"),0,2)]+progress,721,y+42,440,28,16,mist);
                 y+=79;
             }
             if(Choice(T("Yeni Oyun","New Game"),y,941)){if(save)Show("confirm");else Load(0,"new");}

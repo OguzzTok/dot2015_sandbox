@@ -1,20 +1,38 @@
 # The Finder
 
-A bilingual 2D puzzle platformer made for Game Development, assignments 3 & 4. Guide Pip through a forest, the ruins of an aqueduct and a crystal cave. Recover the three seeds that can bring the forest back to life.
+**Game Development · Assignments 3 & 4**
 
-![The Finder in play](Docs/Gameplay.png)
+Oğuz (OguzzTok) · Unity 6000.6.6f1 · Windows x64 · English / Türkçe
 
-## Run in Unity
+Guide Pip across three regions to recover the seeds of a dark forest. Hold the lantern up to reveal temporary bridges, redirect light and repel shadows.
 
-Open this repository in Unity Hub with **6000.6.6f1**. Allow the Package Manager to resolve the 2D URP template packages. Open **Assets/Finder/01 Woods.unity**, then press Play. The original SampleScene is not part of the game. All three playable scenes are included in Build Profiles. The Windows player targets x86-64.
+## Assignment 4 · Windows build
 
-| Scene under Assets/Finder | Tilemap width | Puzzles |
-| --- | ---: | --- |
-| 01 Woods | 180 | Light steps, crate, timed gate, shadows |
-| 02 Ruins | 210 | High key, mirrors, ferry, paired switches |
-| 03 Depths | 240 | Descending steps, mirror circuit, final light crossing |
+The Windows x64 build is packaged separately as **The-Finder-Windows-x64.zip**. Extract the entire archive and start **The Finder.exe**. To rebuild from source, open File → Build Profiles, choose Windows x86-64 and build the three enabled scenes.
 
-All 630 columns are measured horizontally across the three levels, including jump gaps. The terrain is stored in the scenes as editable Grid / Tilemap cells, with TilemapCollider2D and CompositeCollider2D. Expand the numbered puzzle groups in the Hierarchy to inspect prefab instances. Local coordinates, IDs and group numbers link the interactive objects. Keep these values consistent when editing.
+## Inspect the Unity project
+
+Open the repository root in Unity Hub and let Unity resolve the packages. Choose **The Finder → Open The Finder** in the Unity menu or open [01 Woods.unity](Assets/Finder/01%20Woods.unity) directly. Press **Play**. The original SampleScene is a template and is excluded from the [build scene list](ProjectSettings/EditorBuildSettings.asset).
+
+| Assignment requirement | Where to check |
+| --- | --- |
+| Editable Tilemaps | Expand **Grid → Terrain** in each scene. Terrain uses TilemapCollider2D and CompositeCollider2D. |
+| Rigidbody | [Pip.prefab](Assets/Finder/Prefabs/Pip.prefab) has a dynamic Rigidbody2D and BoxCollider2D. |
+| Player sprite | Pip uses a SpriteRenderer with [14 animation frames](Assets/Finder/Art) controlled by [PipMotion.cs](Assets/Finder/PipMotion.cs). |
+| Reusable prefabs | [14 prefabs](Assets/Finder/Prefabs) include Pip, crates, gates, pickups, mirrors and platforms. |
+| C# scripts | [Player movement](Assets/Finder/PipMotion.cs), [puzzle logic and saving](Assets/Finder/FinderGame.cs), [interaction cues](Assets/Finder/FinderCues.cs), [lighting and effects](Assets/Finder/FinderEffects.cs). |
+
+### Assignment 3 · Level design
+
+| Scene | Width in tiles | Painted cells | Puzzles |
+| --- | ---: | ---: | --- |
+| [The Whispering Woods](Assets/Finder/01%20Woods.unity) | 180 | 1,040 | Light steps, crate, timed gate, shadows |
+| [The Forgotten Ruins](Assets/Finder/02%20Ruins.unity) | 210 | 1,232 | High key, mirrors, ferry, paired switches |
+| [The Crystal Depths](Assets/Finder/03%20Depths.unity) | 240 | 1,333 | Descending steps, mirror circuit, final light crossing |
+
+Width runs from the first to the last terrain column, including jump gaps. Painted cells count all placed tiles across all rows. Each level can be inspected separately in the editor.
+
+![Pip crossing a light bridge in The Whispering Woods](Docs/Gameplay.png)
 
 ## Controls
 

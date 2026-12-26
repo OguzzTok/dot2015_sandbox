@@ -4677,7 +4677,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6602974261051947803, guid: 7be531927ab88a547b64119d690a280b, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 116
+      value: 118.5
       objectReference: {fileID: 0}
     - target: {fileID: 6602974261051947803, guid: 7be531927ab88a547b64119d690a280b, type: 3}
       propertyPath: m_LocalPosition.y
@@ -4725,7 +4725,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7495780829365937739, guid: 7be531927ab88a547b64119d690a280b, type: 3}
       propertyPath: home.x
-      value: 116
+      value: 118.5
       objectReference: {fileID: 0}
     - target: {fileID: 7495780829365937739, guid: 7be531927ab88a547b64119d690a280b, type: 3}
       propertyPath: home.y
@@ -11981,7 +11981,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6602974261051947803, guid: 7be531927ab88a547b64119d690a280b, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 176
+      value: 178.5
       objectReference: {fileID: 0}
     - target: {fileID: 6602974261051947803, guid: 7be531927ab88a547b64119d690a280b, type: 3}
       propertyPath: m_LocalPosition.y
@@ -12029,7 +12029,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7495780829365937739, guid: 7be531927ab88a547b64119d690a280b, type: 3}
       propertyPath: home.x
-      value: 176
+      value: 178.5
       objectReference: {fileID: 0}
     - target: {fileID: 7495780829365937739, guid: 7be531927ab88a547b64119d690a280b, type: 3}
       propertyPath: home.y
@@ -26886,7 +26886,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6602974261051947803, guid: 7be531927ab88a547b64119d690a280b, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 56
+      value: 58.5
       objectReference: {fileID: 0}
     - target: {fileID: 6602974261051947803, guid: 7be531927ab88a547b64119d690a280b, type: 3}
       propertyPath: m_LocalPosition.y
@@ -26934,7 +26934,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7495780829365937739, guid: 7be531927ab88a547b64119d690a280b, type: 3}
       propertyPath: home.x
-      value: 56
+      value: 58.5
       objectReference: {fileID: 0}
     - target: {fileID: 7495780829365937739, guid: 7be531927ab88a547b64119d690a280b, type: 3}
       propertyPath: home.y
