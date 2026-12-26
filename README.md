@@ -8,7 +8,13 @@ Guide Pip across three regions to recover the seeds of a dark forest. Hold the l
 
 ## Assignment 4 · Windows build
 
-The Windows x64 build is packaged separately as **The-Finder-Windows-x64.zip**. Extract the entire archive and start **The Finder.exe**. To rebuild from source, open File → Build Profiles, choose Windows x86-64 and build the three enabled scenes.
+**[Download The Finder v1.0.0 for Windows x64 (ZIP, 61.8 MB)](https://github.com/OguzzTok/dot2015_sandbox/releases/download/v1.0.0/The-Finder-Windows-x64.zip)** · [Release notes](https://github.com/OguzzTok/dot2015_sandbox/releases/tag/v1.0.0)
+
+Extract the entire ZIP and run **The Finder.exe**. Keep the data folder and DLLs beside the executable. Unity is not required to play.
+
+**Türkçe** · ZIP dosyasının tamamını bir klasöre çıkar ve **The Finder.exe** dosyasını çalıştır. Oyunu oynamak için Unity gerekmez.
+
+To rebuild from source, open File → Build Profiles, choose Windows x86-64 and build the three enabled scenes.
 
 ## Inspect the Unity project
 
