@@ -9,7 +9,24 @@ public partial class FinderGame {
     int pick,ordinal;
     bool accept;
     Vector2 pointer;
-    void ResetFocus(){ pick=0; accept=false; }
+    static readonly int[] widths={960,1280,1600,1920};
+    bool listOpen;
+    int highlighted;
+    const int ResolutionRow=5;
+    void ResetFocus(){ pick=0; accept=listOpen=false; }
+    static string Dimensions(int w)=>w+" × "+w*9/16;
+    static void SetDisplay(int width,bool full){
+        Screen.SetResolution(width,width*9/16,full?FullScreenMode.FullScreenWindow:FullScreenMode.Windowed);
+    }
+    // Apply once per launch, including upgrades from the old windowed player.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void RestoreDisplay(){
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        int width=PlayerPrefs.GetInt(Key("displayWidth"),1920);
+        if(System.Array.IndexOf(widths,width)<0)width=1920;
+        SetDisplay(width,PlayerPrefs.GetInt(Key("fullscreen"),1)!=0);
+#endif
+    }
     int Choices(){
         switch(screen){
             case "menu":return Get("save")==1?7:6;
@@ -22,11 +39,23 @@ public partial class FinderGame {
     }
     void Navigate(Keyboard k){
         if(k==null)return;
-        if(k.escapeKey.wasPressedThisFrame){Back();return;}
+        if(k.escapeKey.wasPressedThisFrame){
+            if(listOpen){listOpen=false;accept=false;Tick();}else Back();
+            return;
+        }
+        if(listOpen){
+            int beforeRow=highlighted;
+            if(k.upArrowKey.wasPressedThisFrame||k.wKey.wasPressedThisFrame)highlighted=(highlighted+widths.Length-1)%widths.Length;
+            if(k.downArrowKey.wasPressedThisFrame||k.sKey.wasPressedThisFrame)highlighted=(highlighted+1)%widths.Length;
+            if(beforeRow!=highlighted)Tick();
+            if(k.enterKey.wasPressedThisFrame||k.spaceKey.wasPressedThisFrame)SelectResolution(highlighted);
+            return;
+        }
         int n=Choices(),before=pick;
         if(k.upArrowKey.wasPressedThisFrame||k.wKey.wasPressedThisFrame)pick=(pick+n-1)%n;
         if(k.downArrowKey.wasPressedThisFrame||k.sKey.wasPressedThisFrame)pick=(pick+1)%n;
         if(pick!=before)Tick();
+        if(screen=="settings"&&(pick==0||pick==4)&&(k.leftArrowKey.wasPressedThisFrame||k.rightArrowKey.wasPressedThisFrame))accept=true;
         if(screen=="settings"&&pick>=1&&pick<=3){
             float d=(k.rightArrowKey.wasPressedThisFrame?1:0)-(k.leftArrowKey.wasPressedThisFrame?1:0);
             if(pick==1)master=Mathf.Clamp01(master+d*.05f);
@@ -38,7 +67,9 @@ public partial class FinderGame {
     void Tick(){if(fx[6])sounds.PlayOneShot(fx[6],master*effects*.39f);}
     void Back(){
         switch(screen){
-            case "settings":SaveOptions();Show(previous);break;
+            case "settings":
+                Set("displayWidth",Screen.width);Set("fullscreen",Screen.fullScreen?1:0);
+                SaveOptions();Show(previous);break;
             case "credits":case "levels":case "confirm":Show("menu");break;
             case "pause":case "intro":Show("");break;
         }
@@ -66,7 +97,7 @@ public partial class FinderGame {
     void Heading(string s)=>TextAt(s,265,81,750,80,39,paper,true);
     bool Focusable(Rect rect,int id){
         var e=Event.current;
-        if(rect.Contains(e.mousePosition)&&(e.mousePosition-pointer).sqrMagnitude>.2f&&pick!=id){
+        if(!listOpen&&rect.Contains(e.mousePosition)&&(e.mousePosition-pointer).sqrMagnitude>.2f&&pick!=id){
             pick=id;Tick();
         }
         return pick==id;
@@ -77,7 +108,7 @@ public partial class FinderGame {
         float half=Measure(s,size,true)/2;
         if(on)Blit(marker,x-half-39,y+11,28,28,Color.white);
         TextAt(s,rect.x,y,w,50,size,on?amber:active?paper:new Color(.57f,.65f,.65f),true);
-        if(!active)return false;
+        if(!active||listOpen)return false;
         var e=Event.current;
         bool click=e.type==EventType.MouseUp&&e.button==0&&rect.Contains(e.mousePosition);
         if(click||on&&accept&&e.type==EventType.Repaint){
@@ -91,7 +122,7 @@ public partial class FinderGame {
         int id=ordinal++;
         bool on=Focusable(rect,id);
         var e=Event.current;
-        if((e.type==EventType.MouseDrag||e.type==EventType.MouseDown)&&rect.Contains(e.mousePosition)){
+        if(!listOpen&&(e.type==EventType.MouseDrag||e.type==EventType.MouseDown)&&rect.Contains(e.mousePosition)){
             f=Mathf.Clamp01((e.mousePosition.x-585)/236);pick=id;e.Use();
         }
         TextAt(name,387,y,190,48,20,on?amber:paper,true,TextAnchor.MiddleLeft);
@@ -100,6 +131,61 @@ public partial class FinderGame {
         Blit(marker,572+236*f,y+11,26,26,on?Color.white:mist);
         TextAt(Mathf.RoundToInt(f*100).ToString(),828,y,70,48,19,mist,true);
     }
+    bool Setting(string name,string value,float y){
+        var rect=new Rect(378,y,524,46);
+        bool on=Focusable(rect,ordinal++);
+        TextAt(name,387,y,240,46,20,on?amber:paper,true,TextAnchor.MiddleLeft);
+        TextAt(value,640,y,186,46,20,on?amber:paper,true);
+        TextAt("‹",587,y-2,30,46,26,on?amber:mist,true);
+        TextAt("›",848,y-2,30,46,26,on?amber:mist,true);
+        var e=Event.current;
+        bool click=e.type==EventType.MouseUp&&e.button==0&&rect.Contains(e.mousePosition);
+        if(listOpen||!(click||on&&accept&&e.type==EventType.Repaint))return false;
+        if(click)e.Use();
+        accept=false;Sfx(1);return true;
+    }
+    void SelectResolution(int row){
+        listOpen=false;accept=false;pick=ResolutionRow;
+        SetDisplay(widths[row],Screen.fullScreen);
+        Sfx(1);
+    }
+    void ResolutionPicker(){
+        var e=Event.current;
+        var field=new Rect(574,487,319,46);
+        var control=new Rect(378,field.y,524,field.height);
+        bool focused=Focusable(control,ordinal++);
+        var tint=focused?amber:paper;
+        TextAt(T("Çözünürlük","Resolution"),387,field.y,240,46,20,tint,true,TextAnchor.MiddleLeft);
+        Panel(field.x,field.y,field.width,field.height,new Color(.09f,.21f,.23f));
+        TextAt(Screen.width+" × "+Screen.height,640,field.y,186,46,20,tint,true);
+        for(int i=0;i<4;i++)Panel(855+i*2,field.y+19+(listOpen?i:3-i)*2,16-i*4,2,tint);
+        bool click=e.type==EventType.MouseUp&&e.button==0;
+        if(!listOpen){
+            if((click&&control.Contains(e.mousePosition))||
+               (focused&&accept&&e.type==EventType.Repaint)){
+                if(click)e.Use();
+                pick=ResolutionRow;accept=false;listOpen=true;Tick();
+                highlighted=Mathf.Max(0,System.Array.IndexOf(widths,Screen.width));
+            }
+            return;
+        }
+        const int step=44;
+        int height=step*widths.Length+8;
+        var popup=new Rect(field.x,field.y-height-2,field.width,height);
+        Panel(popup.x,popup.y,popup.width,popup.height,ocean);
+        for(int i=0;i<widths.Length;i++){
+            var row=new Rect(popup.x+4,popup.y+4+i*step,popup.width-8,step);
+            bool over=row.Contains(e.mousePosition);
+            if(over&&(e.mousePosition-pointer).sqrMagnitude>.2f&&highlighted!=i){highlighted=i;Tick();}
+            if(highlighted==i)Panel(row.x,row.y,row.width,step,new Color(.12f,.26f,.27f));
+            TextAt(Dimensions(widths[i]),640,row.y,186,step,19,highlighted==i?amber:paper,true);
+            if(Screen.width==widths[i])Blit(check,851,row.y+10,24,24,Color.white);
+            if(click&&over){e.Use();SelectResolution(i);return;}
+        }
+        if(click&&!popup.Contains(e.mousePosition)){
+            listOpen=false;Tick();e.Use();
+        }
+    }
     void OnGUI(){
         if(!veil)SetupInterface();
         if(label==null)label=new GUIStyle(GUI.skin.label){wordWrap=true,padding=new RectOffset()};
@@ -107,6 +193,7 @@ public partial class FinderGame {
         padX=(Screen.width/scale-1280)/2;padY=(Screen.height/scale-720)/2;
         GUI.matrix=Matrix4x4.TRS(new Vector3(padX*scale,padY*scale,0),Quaternion.identity,Vector3.one*scale);
         alpha=1;ordinal=0;
+
         if(running){Hud();return;}
         Menu();
         if(Event.current.type==EventType.Repaint){pointer=Event.current.mousePosition;accept=false;}
@@ -161,13 +248,12 @@ public partial class FinderGame {
                 break;
             case "settings":
                 Heading(T("Ayarlar","Settings"));
-                if(Choice(tr?"Dil     Türkçe":"Language     English",178,640,true,23))tr=!tr;
-                Slider(T("Ana ses","Master"),ref master,255);Slider(T("Müzik","Music"),ref volume,312);Slider(T("Efektler","Effects"),ref effects,369);
-                if(Choice(Screen.fullScreen?T("Pencereye geç","Windowed"):T("Tam ekrana geç","Full screen"),446,505,true,21,250))Screen.fullScreen=!Screen.fullScreen;
-                if(Choice(Screen.width+" × "+Screen.height,446,785,true,21,240)){
-                    int w=Screen.width<1280?1280:Screen.width<1600?1600:Screen.width<1920?1920:960;Screen.SetResolution(w,w*9/16,Screen.fullScreen);
-                }
-                if(Choice(T("Kaydet ve Dön","Save & Back"),565))Back();break;
+                if(Setting(T("Dil","Language"),tr?"Türkçe":"English",184))tr=!tr;
+                Slider(T("Ana ses","Master"),ref master,249);Slider(T("Müzik","Music"),ref volume,302);Slider(T("Efektler","Effects"),ref effects,355);
+                if(Setting(T("Ekran modu","Display mode"),Screen.fullScreen?T("Tam ekran","Full screen"):T("Pencere","Windowed"),430))
+                    SetDisplay(Screen.width,!Screen.fullScreen);
+                ResolutionPicker();
+                if(Choice(T("Kaydet ve Dön","Save & Back"),581))Back();break;
             case "levels":
                 Heading(T("Bölümler","Chapters"));
                 for(int i=0;i<3;i++){

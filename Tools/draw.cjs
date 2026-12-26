@@ -11,6 +11,25 @@ function grad(h,...cs){let l=g.createLinearGradient(0,0,0,h);cs.forEach((c,i)=>l
 function leaf(x,y,r,s,c='#ffda55',d='#fff9a3'){at(x,y,r,()=>{g.scale(s,s);path(c,'M0 0Q-29 -23 0 -51Q30 -22 0 0');path(d,'M0 0L0 -51Q-29 -23 0 0')})}
 function sprout(x,y,s){leaf(x,y,0,s);leaf(x,y,-1,s*.78);leaf(x,y,1,s*.78)}
 const ink='#102337',cream='#fff6cc',gold='#ffb43b'
+function pipHead(blink){
+path('#527d33','M-4 -122Q-7 -147 -19 -156',4)
+leaf(-11,-141,-1.05,.92,'#8ab836','#c4e457');leaf(-10,-142,.55,.81,'#8dc941','#e9f677')
+path('#e88822','M-29 -87Q-54 -113 -21 -137Q9 -157 27 -120L21 -89Q-3 -74 -29 -87')
+path('#ffb02c','M-41 -112Q-31 -148 2 -143L21 -131Q-10 -123 -17 -92')
+oval(cream,10,-111,28,29,-.35)
+for(let x of [12,32])oval(ink,x,-109,3.65,blink?1:6)
+}
+// A compact portrait keeps Pip's expression legible at taskbar size.
+make('PipIcon',512,512,()=>{
+  g.scale(4.14,4.14)
+  at(74,184,0,()=>{
+    path('#cb3220','M-18 -85Q-49 -97 -66 -75Q-49 -81 -47 -64Q-30 -62 -12 -76')
+    path('#ff6036','M-16 -83Q-54 -98 -66 -75Q-47 -84 -27 -72')
+    path('#d73c22','M-28 -92Q-2 -78 26 -91L25 -72Q0 -62 -28 -77Z')
+    path('#ff6436','M-28 -91Q1 -83 26 -89L26 -81Q3 -73 -28 -82Z')
+    pipHead(false)
+  })
+})
 for(let i=0;i<14;i++)make('Pip'+i,256,192,()=>{
 let t=i*Math.PI/4,run=i<8,b=run?Math.sin(t*2)*3:i==9?-2:0,a=run?Math.cos(t):i==10?.72:i==11?-.64:0
 at(128,186,0,()=>{
@@ -25,12 +44,7 @@ path('#9e4e21','M15 -67L44 -55L60 -64',8)
 at(60,i==13?-86:-64,0,()=>{path('#612b1c','M-9 14Q0 -12 9 14',3);path('#884524','M-17 17L0 7L17 17L12 45L-12 45');path('#ffcc4a','M-12 18H12L9 41H-9');oval('#ffffcc',0,31,6,9);rect('#482136',-14,41,28,5)})
 path('#db3a26','M-24 -89Q0 -74 22 -88L22 -72Q0 -66 -25 -78')
 path('#ff6336','M-26 -90Q0 -81 25 -89L24 -81Q-5 -74 -26 -83')
-path('#527d33','M-4 -122Q-7 -147 -19 -156',4)
-leaf(-11,-141,-1.05,.92,'#8ab836','#c4e457');leaf(-10,-142,.55,.81,'#8dc941','#e9f677')
-path('#e88822','M-29 -87Q-54 -113 -21 -137Q9 -157 27 -120L21 -89Q-3 -74 -29 -87')
-path('#ffb02c','M-41 -112Q-31 -148 2 -143L21 -131Q-10 -123 -17 -92')
-oval(cream,10,-111,28,29,-.35)
-for(let x of [12,32])oval(ink,x,-109,3.65,i==9?1:6)
+pipHead(i==9)
 })})})
 make('Heart',64,64,()=>path('#ff874b','M32 58L7 32C-8 13 15 -5 32 14C48 -6 73 13 57 32Z'))
 make('Leaf',64,64,()=>{leaf(14,56,.63,1.19,'#f69726','#ffcb38');path('#fff9c9','M15 53L42 16',2)})

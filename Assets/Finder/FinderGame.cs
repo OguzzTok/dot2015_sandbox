@@ -31,7 +31,7 @@ public partial class FinderGame : MonoBehaviour
     Vector2 spawn=>new Vector2(checkpoint==0?4:checkpoint*30+2,1.02f);
     string T(string a,string b)=>tr?a:b;
     string[] Titles=>tr?new[]{"Fısıldayan Orman","Unutulmuş Harabeler","Kristal Derinlikleri"}:new[]{"The Whispering Woods","The Forgotten Ruins","The Crystal Depths"};
-    string Key(string k)=>(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-finderCheck")>=0?"finder.test.":"finder.")+k;
+    static string Key(string k)=>(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-finderCheck")>=0?"finder.test.":"finder.")+k;
     int Get(string k,int fallback=0)=>PlayerPrefs.GetInt(Key(k),fallback);
     void Set(string k,int value)=>PlayerPrefs.SetInt(Key(k),value);
     void Start(){

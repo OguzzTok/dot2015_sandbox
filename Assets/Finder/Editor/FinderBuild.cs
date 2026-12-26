@@ -200,8 +200,14 @@ public static class FinderBuild {
     public static void Build(){
         PlayerSettings.productName="The Finder";PlayerSettings.companyName="OguzzTok";
         PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Standalone,"com.oguzztok.thefinder");
-        PlayerSettings.fullScreenMode=FullScreenMode.Windowed;
-        PlayerSettings.defaultScreenWidth=1280;PlayerSettings.defaultScreenHeight=720;
+        PlayerSettings.bundleVersion="1.0.1";
+        PlayerSettings.fullScreenMode=FullScreenMode.FullScreenWindow;
+        PlayerSettings.defaultIsNativeResolution=false;
+        PlayerSettings.defaultScreenWidth=1920;PlayerSettings.defaultScreenHeight=1080;
+        var portrait=Asset<Texture2D>("Art/PipIcon.png");
+        if(!portrait)throw new Exception("Missing Pip icon");
+        PlayerSettings.SetIcons(UnityEditor.Build.NamedBuildTarget.Unknown,new[]{portrait},IconKind.Any);
+        AssetDatabase.SaveAssets();
         PlayerSettings.runInBackground=false;
         var result=BuildPipeline.BuildPlayer(levels,"../Win/The Finder.exe",BuildTarget.StandaloneWindows64,BuildOptions.None);
         if(result.summary.result!=BuildResult.Succeeded)throw new Exception("Build failed "+result.summary.result);
