@@ -9,7 +9,7 @@ public partial class FinderGame {
     SpriteRenderer halo;
     struct Spark {public Transform t;public Vector2 velocity;public float duration,life,size;}
     Spark[] pool=new Spark[210];
-    Transform[] motes=new Transform[61];
+    Transform[] motes=new Transform[34];
     int index;
     SpriteRenderer Paint(Sprite s,Vector3 p,Color tint,float width,int order){
         var t=new GameObject("Glimmer").AddComponent<SpriteRenderer>();
@@ -77,12 +77,14 @@ public partial class FinderGame {
     void LateUpdate(){
         float t=Time.unscaledTime,dt=Time.unscaledDeltaTime;
         bool menu=screen=="menu"||screen=="settings"||screen=="levels"||screen=="credits"||screen=="confirm";
-        float half=Mathf.Min(11.9f,5.625f*view.aspect);
+        bool cover=menu&&(screen!="settings"||previous=="menu");
+        float half=Mathf.Min(11.9f,(cover?3.32f:5.625f)*view.aspect);
         view.orthographicSize=half/view.aspect;
         float cx=Mathf.Clamp(pos.x+2.65f,half,layout.Length*30-half);
-        float cy=2.17f+Mathf.Clamp((pos.y-2)*.4f,0,1.65f);
+        if(cover)cx=half;
+        float cy=cover?1.86f:2.17f+Mathf.Clamp((pos.y-2)*.4f,0,1.65f);
         Vector3 target=new Vector3(cx,cy,-10);
-        view.transform.position=Vector3.Distance(view.transform.position,target)>9?target:Vector3.Lerp(view.transform.position,target,1-Mathf.Exp(-dt*6.5f));
+        view.transform.position=cover||transition>0||Vector3.Distance(view.transform.position,target)>9?target:Vector3.Lerp(view.transform.position,target,1-Mathf.Exp(-dt*6.5f));
         Vector3 c=view.transform.position;
         lake.position=new Vector3(c.x,0);
         for(int j=0;j<ripples.Length;j++){
@@ -101,7 +103,7 @@ public partial class FinderGame {
         lantern.intensity=(pip.lamp?1.62f:.95f)+Mathf.Sin(t*6)*.13f;
         halo.transform.position=lantern.transform.position;
         halo.transform.localScale=Vector3.one*((pip.lamp?4.6f:2.25f)+.13f*Mathf.Sin(t*4));
-        if(menu&&previous!="pause")pip.GetComponent<SpriteRenderer>().sprite=pip.frames[t%3<.12f?9:8];
+        if(cover)pip.GetComponent<SpriteRenderer>().sprite=pip.frames[t%3<.12f?9:8];
         for(int i=0;i<motes.Length;i++){
             motes[i].position=new Vector3(c.x-12+Mathf.Repeat(i*13.67f+.15f*t-c.x*.55f,24),c.y-6+Mathf.Repeat(i*5.62f+t*.19f+.3f*Mathf.Sin(t+i),12),0);
         }
@@ -112,9 +114,11 @@ public partial class FinderGame {
         }
         if(screen=="end" && chapter==2){
             sun.intensity=Mathf.MoveTowards(sun.intensity,1.5f,dt*.33f);
-            Burst(pos+Random.insideUnitCircle*4,amber,1);
+            if(Random.value<dt*10)Burst(pos+Random.insideUnitCircle*4,amber,1);
         }
-        score.volume=master*volume*(screen=="pause"?.4f:1);
+        float mix=screen=="pause"||transition>0?.38f:screen=="settings"?.7f:1;
+        score.volume=Mathf.MoveTowards(score.volume,master*volume*mix,dt*1.9f);
+        TickCues(dt);
         TourTick();
     }
 }

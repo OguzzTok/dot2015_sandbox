@@ -42,6 +42,6 @@ public class PipMotion : MonoBehaviour
         int frame=!grounded?(v.y>0?10:11):Mathf.Abs(v.x)>.3f?(int)step%8:lamp?13:Time.time%3<.14f?9:8;
         face.sprite=frames[hurt>.81f?12:frame];
         face.flipX=direction<0;
-        face.color=hurt>0 && (int)(hurt*14)%2==0?new Color(1,.45f,.32f,.65f):Color.white;
+        face.color=hurt>1.15f?new Color(1,.54f,.42f):hurt>0?new Color(1,.93f,.81f,.72f):Color.white;
     }
 }

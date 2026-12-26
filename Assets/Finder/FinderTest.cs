@@ -13,11 +13,12 @@ public partial class FinderGame {
     static string path;
     static int next,expected;static bool checkedResume;
     float lastTarget; float testStart,lastJump,stamp,prevX;
-    int stage;
+    int stage; static bool fell;
     bool triggered;
     void InitTour(){
         tour=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-finderCheck")>=0;
         if(!tour)return;
+        Application.runInBackground=true;
         path=Path.GetFullPath(Path.Combine(Application.dataPath,"../../check"));
         Directory.CreateDirectory(path);testStart=Time.realtimeSinceStartup;
         QualitySettings.vSyncCount=0;Application.targetFrameRate=90;
@@ -52,7 +53,7 @@ public partial class FinderGame {
             Save();Load(0,"resume");return;
         }
         float t=Time.realtimeSinceStartup-testStart;
-        if(screen=="menu"&&t>.65f&&stage==0){Shot("Menu");stage++;}
+        if(screen=="menu"&&t>.38f&&stage==0){Shot("Menu");stage++;}
         if(screen=="menu"&&t>1.1f){Show("");Time.timeScale=3;}
         if(screen=="end"||t>42||next>6){
             Log(screen=="end"?"COMPLETE "+chapter:"TIMEOUT "+chapter);
@@ -112,6 +113,10 @@ public partial class FinderGame {
         }
         if(u>21.3f&&u<24&&g%2==1&&g<layout.Length-1)jump=true;
         if(g==layout.Length-1&&u>26.8f)use=true;
+        if(chapter==0&&g==0&&!fell){
+            jump=false;
+            if(hearts==2){fell=true;Log("Fall recovered at "+pos.x+" hearts="+hearts);}
+        }
         if(jump&&pip.grounded&&Time.time-lastJump>.25f){pip.jumpBuffer=.16f;lastJump=Time.time;}
     }
 #endif

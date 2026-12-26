@@ -2,28 +2,40 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 public partial class FinderGame {
-    Color ocean=new Color(.024f,.106f,.135f,.91f);
-    Color paper=new Color(1,.969f,.83f);
+    readonly Color ocean=new Color(.024f,.106f,.135f),paper=new Color(1,.969f,.846f),
+        mist=new Color(.73f,.84f,.80f),coral=new Color(1,.54f,.37f);
     GUIStyle label;
-    void Panel(float x,float y,float w,float h,Color c){
-        GUI.color=c;GUI.DrawTexture(new Rect(x,y,w,h),Texture2D.whiteTexture);GUI.color=Color.white;
+    float scale,padX,padY,alpha=1;
+    int pick,ordinal;
+    bool accept;
+    Vector2 pointer;
+    void ResetFocus(){ pick=0; accept=false; }
+    int Choices(){
+        switch(screen){
+            case "menu":return Get("save")==1?7:6;
+            case "pause":return 4;
+            case "settings":return 7;
+            case "levels":return Mathf.Min(Get("open")+1,3)+1;
+            case "confirm":return 2;
+            default:return 1;
+        }
     }
-    void Icon(int i,float x,float y,float w,float h){
-        GUI.DrawTexture(new Rect(x,y,w,h),icons[i].texture,ScaleMode.ScaleToFit);
+    void Navigate(Keyboard k){
+        if(k==null)return;
+        if(k.escapeKey.wasPressedThisFrame){Back();return;}
+        int n=Choices(),before=pick;
+        if(k.upArrowKey.wasPressedThisFrame||k.wKey.wasPressedThisFrame)pick=(pick+n-1)%n;
+        if(k.downArrowKey.wasPressedThisFrame||k.sKey.wasPressedThisFrame)pick=(pick+1)%n;
+        if(pick!=before)Tick();
+        if(screen=="settings"&&pick>=1&&pick<=3){
+            float d=(k.rightArrowKey.wasPressedThisFrame?1:0)-(k.leftArrowKey.wasPressedThisFrame?1:0);
+            if(pick==1)master=Mathf.Clamp01(master+d*.05f);
+            if(pick==2)volume=Mathf.Clamp01(volume+d*.05f);
+            if(pick==3)effects=Mathf.Clamp01(effects+d*.05f);
+        }
+        if(k.enterKey.wasPressedThisFrame||k.spaceKey.wasPressedThisFrame)accept=true;
     }
-    void TextAt(string s,float x,float y,float width,float height,int size,Color c,bool bold=false,TextAnchor anchor=TextAnchor.MiddleCenter){
-        label.fontStyle=bold?FontStyle.Bold:FontStyle.Normal;label.fontSize=size;label.normal.textColor=label.hover.textColor=label.active.textColor=label.focused.textColor=c;label.alignment=anchor;
-        GUI.Label(new Rect(x,y,width,height),s,label);
-    }
-    void Line(string s,float y,int size=22,bool bold=false)=>TextAt(s,0,y,1280,42,size,paper,bold);
-    bool Button(string s,float y,bool main=false,float x=472,float w=336,bool active=true){
-        var rect=new Rect(x,y,w,47);
-        bool hover=active&&rect.Contains(Event.current.mousePosition);
-        Panel(x,y,w,47,hover?paper:main&&active?amber:new Color(.045f,.22f,.25f,.91f));
-        TextAt(s,x,y,w,47,20,hover||main&&active?ocean:active?paper:Color.gray,true);
-        if(active&&GUI.Button(rect,GUIContent.none,GUIStyle.none)){Sfx(1);return true;}
-        return false;
-    }
+    void Tick(){if(fx[6])sounds.PlayOneShot(fx[6],master*effects*.39f);}
     void Back(){
         switch(screen){
             case "settings":SaveOptions();Show(previous);break;
@@ -35,98 +47,150 @@ public partial class FinderGame {
         Set("tr",tr?1:0);Set("main",Mathf.RoundToInt(master*100));Set("music",Mathf.RoundToInt(volume*100));
         Set("effects",Mathf.RoundToInt(effects*100));PlayerPrefs.Save();
     }
+    void Blit(Texture2D image,float x,float y,float w,float h,Color tint){
+        tint.a*=alpha;GUI.color=tint;GUI.DrawTexture(new Rect(x,y,w,h),image);GUI.color=Color.white;
+    }
+    void Panel(float x,float y,float w,float h,Color c)=>Blit(Texture2D.whiteTexture,x,y,w,h,c);
+    void Icon(int i,float x,float y,float w,float h)=>Blit(icons[i].texture,x,y,w,h,Color.white);
+    float Measure(string s,int size,bool bold){
+        label.fontStyle=bold?FontStyle.Bold:FontStyle.Normal;label.fontSize=size;
+        return label.CalcSize(new GUIContent(s)).x;
+    }
+    void TextAt(string s,float x,float y,float width,float height,int size,Color c,bool bold=false,TextAnchor anchor=TextAnchor.MiddleCenter){
+        c.a*=alpha;label.fontStyle=bold?FontStyle.Bold:FontStyle.Normal;label.fontSize=size;
+        label.normal.textColor=label.hover.textColor=label.active.textColor=label.focused.textColor=c;
+        label.alignment=anchor;
+        GUI.Label(new Rect(x,y,width,height),s,label);
+    }
+    void Line(string s,float y,int size=22,bool bold=false)=>TextAt(s,0,y,1280,42,size,paper,bold);
+    void Heading(string s)=>TextAt(s,265,81,750,80,39,paper,true);
+    bool Focusable(Rect rect,int id){
+        var e=Event.current;
+        if(rect.Contains(e.mousePosition)&&(e.mousePosition-pointer).sqrMagnitude>.2f&&pick!=id){
+            pick=id;Tick();
+        }
+        return pick==id;
+    }
+    bool Choice(string s,float y,float x=640,bool active=true,int size=25,float w=460){
+        var rect=new Rect(x-w/2,y,w,50);
+        bool on=active&&Focusable(rect,ordinal++);
+        float half=Measure(s,size,true)/2;
+        if(on)Blit(marker,x-half-39,y+11,28,28,Color.white);
+        TextAt(s,rect.x,y,w,50,size,on?amber:active?paper:new Color(.57f,.65f,.65f),true);
+        if(!active)return false;
+        var e=Event.current;
+        bool click=e.type==EventType.MouseUp&&e.button==0&&rect.Contains(e.mousePosition);
+        if(click||on&&accept&&e.type==EventType.Repaint){
+            if(click)e.Use();
+            accept=false;Sfx(1);return true;
+        }
+        return false;
+    }
     void Slider(string name,ref float f,int y){
-        TextAt(name,409,y,250,34,19,paper,false,TextAnchor.MiddleLeft);
-        f=GUI.HorizontalSlider(new Rect(620,y+10,190,24),f,0,1);
-        TextAt(Mathf.RoundToInt(f*100).ToString(),810,y,66,32,18,amber);
+        var rect=new Rect(378,y,524,48);
+        int id=ordinal++;
+        bool on=Focusable(rect,id);
+        var e=Event.current;
+        if((e.type==EventType.MouseDrag||e.type==EventType.MouseDown)&&rect.Contains(e.mousePosition)){
+            f=Mathf.Clamp01((e.mousePosition.x-585)/236);pick=id;e.Use();
+        }
+        TextAt(name,387,y,190,48,20,on?amber:paper,true,TextAnchor.MiddleLeft);
+        Blit(dash,580,y+20,247,8,new Color(.24f,.36f,.38f));
+        if(f>0)Blit(dash,580,y+20,247*f,8,on?amber:paper);
+        Blit(marker,572+236*f,y+11,26,26,on?Color.white:mist);
+        TextAt(Mathf.RoundToInt(f*100).ToString(),828,y,70,48,19,mist,true);
     }
     void OnGUI(){
+        if(!veil)SetupInterface();
         if(label==null)label=new GUIStyle(GUI.skin.label){wordWrap=true,padding=new RectOffset()};
-        float scale=Mathf.Min(Screen.width/1280f,Screen.height/720f);
-        GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-1280*scale)/2,(Screen.height-720*scale)/2,0),Quaternion.identity,Vector3.one*scale);
-        if(running){
-            Panel(24,24,239,67,ocean);
-            for(int i=0;i<hearts;i++)Icon(2,39+i*35,34,29,29);
-            Icon(1,159,33,28,28);TextAt(leaves.Count+" / "+total,187,29,68,35,18,paper,true);
-            Panel(41,72,204,6,new Color(.3f,.39f,.39f));Panel(41,72,energy*204,6,amber);
-            Panel(965,24,291,43,ocean);
-            TextAt("0"+(chapter+1)+"    /    "+Titles[chapter],965,24,291,43,17,paper,true);
-            if(seed)Icon(5,917,22,47,47);
-            if(messageTime>0){Panel(443,86,394,46,ocean);TextAt(notice,443,86,394,46,19,amber,true);}
-            if(hint!="" && (pos.x%30<27||pos.x>layout.Length*30-4)){
-                float w=Mathf.Min(1190,labelWidth(hint)+64);Panel(640-w/2,640,w,47,ocean);
-                TextAt(hint,640-w/2,640,w,47,18,paper);
-            }
-            return;
-        }
-        Panel(-1400,-900,4200,2400,new Color(.015f,.085f,.12f,screen=="menu"?.29f:.56f));
+        scale=Mathf.Min(Screen.width/1280f,Screen.height/720f);
+        padX=(Screen.width/scale-1280)/2;padY=(Screen.height/scale-720)/2;
+        GUI.matrix=Matrix4x4.TRS(new Vector3(padX*scale,padY*scale,0),Quaternion.identity,Vector3.one*scale);
+        alpha=1;ordinal=0;
+        if(running){Hud();return;}
+        Menu();
+        if(Event.current.type==EventType.Repaint){pointer=Event.current.mousePosition;accept=false;}
+    }
+    void Menu(){
         if(screen=="menu"){
-            Panel(391,42,498,635,new Color(.018f,.106f,.128f,.83f));
-            Icon(0,336,77+Mathf.Sin(Time.unscaledTime*1.5f)*3,608,158);
+            Blit(veil,-padX,-padY,1280+padX*2,720+padY*2,Color.white);
+            Icon(0,634,90,646,168);
             bool save=Get("save")==1;
-            float y=259;
-            if(save){if(Button(T("Devam Et","Continue"),y,true))Load(Get("level"),"resume");y+=56;}
-            if(Button(T("Yeni Oyun","New Game"),y,!save)){if(save)Show("confirm");else Load(0,"new");}
-            if(Button(T("Bölüm Seç","Level Select"),y+56))Show("levels");
-            if(Button(T("Ayarlar","Settings"),y+112)){previous="menu";Show("settings");}
-            if(Button(T("Emeği Geçenler","Credits"),y+168))Show("credits");
-            if(Button(T("Çıkış","Quit"),y+224))Application.Quit();
-            if(Button(tr?"TR   /   en":"tr   /   EN",600,false,567,146)){tr=!tr;SaveOptions();}
+            float y=save?274:296;
+            if(save){
+                if(Choice(T("Devam Et","Continue"),y,941))Load(Get("level"),"resume");
+                TextAt(Titles[Mathf.Clamp(Get("level"),0,2)],741,y+42,400,28,16,mist);
+                y+=79;
+            }
+            if(Choice(T("Yeni Oyun","New Game"),y,941)){if(save)Show("confirm");else Load(0,"new");}
+            if(Choice(T("Bölümler","Chapters"),y+54,941))Show("levels");
+            if(Choice(T("Ayarlar","Settings"),y+108,941)){previous="menu";Show("settings");}
+            if(Choice(T("Emeği Geçenler","Credits"),y+162,941))Show("credits");
+            if(Choice(T("Çıkış","Quit"),y+216,941))Application.Quit();
+            if(Choice(tr?"Türkçe":"English",637,941,true,18,220)){tr=!tr;SaveOptions();}
             return;
         }
-        Panel(328,76,624,568,ocean);
-        Icon(1,619,106,42,42);
+        Panel(-padX,-padY,1280+padX*2,720+padY*2,new Color(.018f,.088f,.12f,.89f));
         switch(screen){
             case "intro":
-                Line("0"+(chapter+1)+"   /   "+Titles[chapter],171,31,true);
-                string[] story=tr?new[]{"Ormanın ışığı söndü. Üç tohum kayıp.\nPip, fenerinle ilk izi bul.","Kayıp şehrin taşları ışığı hatırlıyor.\nİkinci tohum kemerlerin ardında.","Son tohum kristallerin arasında uyuyor.\nOrmanı yeniden uyandır."}:new[]{"The forest has gone dark. Three seeds are missing.\nPip, find the first trail with your lantern.","The stones of a lost city remember light.\nLook beyond the arches for the second seed.","The last seed sleeps among crystals.\nBring the forest back to life."};
-                TextAt(story[chapter],350,243,580,100,21,paper);
-                Line(T("A / D   Hareket      SPACE   Zıpla      F   Fener","A / D   Move      SPACE   Jump      F   Lantern"),378,18);
-                Line(T("E   Etkileşim      R   Yeniden dene      ESC   Duraklat","E   Interact      R   Retry      ESC   Pause"),421,18);
-                if(Button(T("Yola Çık","Set Out"),528,true))Show("");break;
+                Icon(5,605,95,70,70);
+                Line(Titles[chapter],211,39,true);
+                string[] story=tr?new[]{"Ormanın ışığı söndü. Üç tohum kayıp.\nPip, fenerinle ilk tohumu bul.","Kayıp şehrin taşları ışığı hatırlıyor.\nİkinci tohumu kemerlerin ardında ara.","Son tohum kristallerin arasında uyuyor.\nOrmanı yeniden uyandır."}:new[]{"The forest has gone dark. Three seeds are missing.\nPip, take your lantern and find the first seed.","The stones of a lost city remember light.\nLook beyond the arches for the second seed.","The last seed sleeps among crystals.\nBring the forest back to life."};
+                TextAt(story[chapter],280,282,720,109,24,paper);
+                if(Choice(T("Yola Çık","Set Out"),482))Show("");
+                break;
             case "confirm":
-                Line(T("Yeni Oyun","New Game"),189,32,true);
-                Line(T("Mevcut kontrol noktan değişecek.","Your current checkpoint will be replaced."),293,20);
-                if(Button(T("Baştan Başla","Start Over"),391,true))Load(0,"new");
-                if(Button(T("Geri","Back"),455))Back();break;
+                Line(T("Baştan başlansın mı?","Start over?"),188,34,true);
+                Line(T("Son kontrol noktanın üzerine kaydedilecek.","This will replace your current checkpoint."),269,20);
+                if(Choice(T("Geri","Back"),364))Back();
+                if(Choice(T("Baştan Başla","Start Over"),432))Load(0,"new");break;
             case "pause":
-                Line(T("Duraklatıldı","Paused"),173,31,true);
-                Line(T("A / D   Hareket     SPACE   Zıpla     E   Etkileşim     F   Fener","A / D   Move     SPACE   Jump     E   Interact     F   Lantern"),242,17);
-                if(Button(T("Devam Et","Resume"),312,true))Show("");
-                if(Button(T("Kontrol Noktasına Dön","Return to Checkpoint"),372)){Retry();Show("");}
-                if(Button(T("Ayarlar","Settings"),432)){previous="pause";Show("settings");}
-                if(Button(T("Ana Menü","Main Menu"),492)){Save();Load(0,"menu");}break;
+                Heading(Titles[chapter]);
+                if(Choice(T("Devam Et","Resume"),192))Show("");
+                if(Choice(T("Kontrol Noktasına Dön","Return to Checkpoint"),253)){Show("");ReturnToStone(true);}
+                if(Choice(T("Ayarlar","Settings"),314)){previous="pause";Show("settings");}
+                if(Choice(T("Ana Menü","Main Menu"),375)){Save();Load(0,"menu");}
+                Legend("AD",T("Hareket","Move"),292,521);
+                Legend("SPACE",T("Zıpla","Jump"),552,521);
+                Legend("F",T("Fener","Lantern"),835,521);
+                Legend("E",T("Etkileşim","Interact"),292,583);
+                Legend("R",T("Yeniden dene","Retry"),552,583);
+                Legend("ESC",T("Devam et","Resume"),835,583);
+                break;
             case "settings":
-                Line(T("Ayarlar","Settings"),151,30,true);
-                if(Button(tr?"Dil     ·     Türkçe":"Language     ·     English",222))tr=!tr;
-                Slider(T("Ana Ses","Master"),ref master,291);Slider(T("Müzik","Music"),ref volume,333);Slider(T("Efektler","Effects"),ref effects,375);
-                if(Button(Screen.fullScreen?T("Pencereye Geç","Windowed"):T("Tam Ekran","Full Screen"),431,false,400,226))Screen.fullScreen=!Screen.fullScreen;
-                if(Button(Screen.width+" × "+Screen.height,431,false,644,226)){
-                    int w=Screen.width<1280?1280:Screen.width<1600?1600:Screen.width<1920?1920:960;
-                    Screen.SetResolution(w,w*9/16,Screen.fullScreen);
+                Heading(T("Ayarlar","Settings"));
+                if(Choice(tr?"Dil     Türkçe":"Language     English",178,640,true,23))tr=!tr;
+                Slider(T("Ana ses","Master"),ref master,255);Slider(T("Müzik","Music"),ref volume,312);Slider(T("Efektler","Effects"),ref effects,369);
+                if(Choice(Screen.fullScreen?T("Pencereye geç","Windowed"):T("Tam ekrana geç","Full screen"),446,505,true,21,250))Screen.fullScreen=!Screen.fullScreen;
+                if(Choice(Screen.width+" × "+Screen.height,446,785,true,21,240)){
+                    int w=Screen.width<1280?1280:Screen.width<1600?1600:Screen.width<1920?1920:960;Screen.SetResolution(w,w*9/16,Screen.fullScreen);
                 }
-                if(Button(T("Kaydet ve Dön","Save & Back"),530,true))Back();break;
+                if(Choice(T("Kaydet ve Dön","Save & Back"),565))Back();break;
             case "levels":
-                Line(T("Bölüm Seç","Level Select"),171,30,true);
+                Heading(T("Bölümler","Chapters"));
                 for(int i=0;i<3;i++){
                     bool ok=Get("open")>=i;
-                    if(Button("0"+(i+1)+"    "+(ok?Titles[i]:T("Kilitli","Locked")),252+i*65,false,455,370,ok))Load(i,"new");
+                    if(Choice(ok?Titles[i]:T("Kilitli","Locked"),213+i*83,640,ok))Load(i,"new");
+                    if(Get("open")>i){Icon(1,847,224+i*83,25,25);TextAt(Get("best"+i).ToString(),878,218+i*83,44,37,18,mist);}
                 }
-                Line(T("Seçilen bölüm mevcut kayıt noktasını değiştirir.","Selecting a chapter replaces the current checkpoint."),448,16);
-                if(Button(T("Geri","Back"),528))Back();break;
+                Line(T("Bölüm seçimi kayıt noktanı değiştirir.","Choosing a chapter replaces the current checkpoint."),476,17);
+                if(Choice(T("Geri","Back"),563))Back();break;
             case "credits":
-                Line("The Finder",173,32,true);Line("OguzzTok",245,26,true);
-                Line(T("Oyun geliştirme projesi   /   Unity 2D","Game development project   /   Unity 2D"),307,19);
-                Line(T("Kod ve çizimler   ·   OpenAI Codex ile üretildi","Code and artwork   ·   Created with OpenAI Codex"),367,18);
-                Line(T("Müzik ve efektler   ·   OpenAI Sound","Music and effects   ·   OpenAI Sound"),407,18);
-                if(Button(T("Geri","Back"),529))Back();break;
+                Icon(0,369,75,566,147);
+                Line("OguzzTok",280,31,true);
+                Line(T("Kod ve çizimler OpenAI Codex yardımıyla hazırlandı.","Code and artwork created with OpenAI Codex."),369,19);
+                Line(T("Müzik ve ses efektleri OpenAI Sound ile üretildi.","Music and sound effects generated with OpenAI Sound."),409,19);
+                if(Choice(T("Geri","Back"),543))Back();break;
             case "end":
-                Line(chapter==2?T("Orman yeniden uyandı","The forest awakens"):T("Tohum bulundu","Seed recovered"),167,32,true);
-                for(int i=0;i<=chapter;i++)Icon(5,606-chapter*47+i*94,249,68,68);
-                Line(T("Altın yapraklar     ","Golden leaves     ")+leaves.Count+" / "+total,350);
+                Line(chapter==2?T("Orman yeniden uyandı","The forest awakens"):T("Tohum bulundu","Seed recovered"),124,37,true);
+                for(int i=0;i<=chapter;i++)Icon(5,606-chapter*47+i*94,239,68,68);
+                Line(T("Altın yapraklar     ","Golden leaves     ")+leaves.Count+" / "+total,351);
                 Line(T("Süre     ","Time     ")+((int)seconds/60)+":"+((int)seconds%60).ToString("00")+T("       Yeniden doğuş     ","       Respawns     ")+lost,404,18);
-                if(Button(chapter==2?T("Ana Menü","Main Menu"):T("Sonraki Bölüm","Next Chapter"),518,true))Load((chapter+1)%3,chapter==2?"menu":"new");break;
+                if(Choice(chapter==2?T("Ana Menü","Main Menu"):T("Sonraki Bölüm","Next Chapter"),530))Load((chapter+1)%3,chapter==2?"menu":"new");break;
         }
     }
-    float labelWidth(string s){label.fontSize=18;label.fontStyle=FontStyle.Normal;return label.CalcSize(new GUIContent(s)).x;}
+    void Legend(string key,string action,float x,float y){
+        Key(key,x,y);
+        TextAt(action,x+KeyWidth(key)+13,y-3,176,40,18,paper,false,TextAnchor.MiddleLeft);
+    }
 }

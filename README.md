@@ -25,7 +25,7 @@ All 630 columns are measured horizontally across the three levels, including jum
 | F | Hold to illuminate hidden platforms and repel shadows. Release to recharge. |
 | E | Turn mirrors, activate timed gates and enter a portal |
 | R | Return to the last checkpoint |
-| Esc | Pause, settings or back |
+| Esc | Pause, view the illustrated controls or go back |
 
 Three hearts per attempt. Collect golden leaves for the chapter score. Pick up the large seed before entering the exit. The current chapter, checkpoint and leaves are stored locally. Restarting or selecting a chapter replaces the current checkpoint. Change Turkish / English in the main menu.
 
@@ -35,7 +35,7 @@ Three hearts per attempt. Collect golden leaves for the chapter score. Pick up t
 - Relic.cs stores object type, puzzle group and initial position for prefab instances.
 - FinderGame.cs manages puzzle conditions, damage, checkpoint recovery and scene changes.
 - FinderEffects.cs controls the lantern Light2D, parallax, particles, audio and camera.
-- FinderMenus.cs draws the bilingual HUD and menus.
+- FinderMenus.cs draws the bilingual menus and pause controls. FinderCues.cs displays prompts at interactive objects and shows damage, gate timers and lantern charge.
 - Editor/FinderBuild.cs contains the level authoring and Windows build routines. Regenerating levels overwrites the authored Finder scenes. Normal play and builds use the saved scenes directly.
 
 ## Credits and disclosure
