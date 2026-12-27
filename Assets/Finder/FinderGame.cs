@@ -53,7 +53,8 @@ public partial class FinderGame : MonoBehaviour
             if(r.kind=="Gate" && r.group<checkpoint)Open(r,false);
         }
         pip.ResetAt(spawn);zone=checkpoint;
-        Show(entry=="menu"?"menu":entry=="resume"?"":"intro");
+        if(entry=="reset")resetNoticeUntil=Time.unscaledTime+3f;
+        Show(entry=="menu"||entry=="reset"?"menu":entry=="resume"?"":"intro");
         if(entry=="new")Save();
         entry="menu";
         InitTour();
@@ -71,6 +72,15 @@ public partial class FinderGame : MonoBehaviour
         Set("save",1);Set("level",chapter);Set("cp",checkpoint);
         Set("time",(int)seconds);Set("lost",lost);
         PlayerPrefs.SetString(Key("leaves"),string.Join(",",leaves));PlayerPrefs.Save();
+    }
+    void ResetProgress(){
+        // Only delete progress for this profile. Audio, display and language are independent.
+        foreach(string field in new[]{"save","level","cp","time","lost","leaves","open"})
+            PlayerPrefs.DeleteKey(Key(field));
+        for(int i=0;i<Titles.Length;i++)PlayerPrefs.DeleteKey(Key("best"+i));
+        SaveSettings();
+        // Reload even when called from pause, so quitting cannot save the old run again.
+        Load(0,"reset");
     }
     void OnApplicationFocus(bool focused){
         if(focused||!running||tour||!pip)return;

@@ -14,6 +14,8 @@ public partial class FinderGame {
     int highlighted;
     int pendingChapter=-1;
     const int ResolutionRow=5;
+    const int ResetRow=7;
+    float resetNoticeUntil;
     void ResetFocus(){ pick=0; accept=listOpen=false; }
     static string Dimensions(int w)=>w+" × "+w*9/16;
     static void SetDisplay(int width,bool full){
@@ -32,9 +34,9 @@ public partial class FinderGame {
         switch(screen){
             case "menu":return Get("save")==1?7:6;
             case "pause":return 4;
-            case "settings":return 7;
+            case "settings":return ResetRow+1;
             case "levels":return Mathf.Min(Get("open")+1,3)+1;
-            case "confirm":return 2;
+            case "reset":case "confirm":return 2;
             default:return 1;
         }
     }
@@ -73,9 +75,8 @@ public partial class FinderGame {
     }
     void Back(){
         switch(screen){
-            case "settings":
-                Set("displayWidth",Screen.width);Set("fullscreen",Screen.fullScreen?1:0);
-                SaveOptions();Show(previous);break;
+            case "settings":SaveSettings();Show(previous);break;
+            case "reset":Show("settings");pick=ResetRow;break;
             case "confirm":
                 Show(pendingChapter<0?"menu":"levels");
                 pick=pendingChapter<0?1:pendingChapter;
@@ -83,6 +84,10 @@ public partial class FinderGame {
             case "credits":case "levels":Show("menu");break;
             case "pause":case "intro":Show("");break;
         }
+    }
+    void SaveSettings(){
+        Set("displayWidth",Screen.width);Set("fullscreen",Screen.fullScreen?1:0);
+        SaveOptions();
     }
     void SaveOptions(){
         Set("tr",tr?1:0);Set("main",Mathf.RoundToInt(master*100));Set("music",Mathf.RoundToInt(volume*100));
@@ -112,12 +117,12 @@ public partial class FinderGame {
         }
         return pick==id;
     }
-    bool Choice(string s,float y,float x=640,bool active=true,int size=25,float w=460){
+    bool Choice(string s,float y,float x=640,bool active=true,int size=25,float w=460,bool warningAction=false){
         var rect=new Rect(x-w/2,y,w,50);
         bool on=active&&Focusable(rect,ordinal++);
         float half=Measure(s,size,true)/2;
         if(on)Blit(marker,x-half-39,y+11,28,28,Color.white);
-        TextAt(s,rect.x,y,w,50,size,on?amber:active?paper:new Color(.57f,.65f,.65f),true);
+        TextAt(s,rect.x,y,w,50,size,on?amber:warningAction?coral:active?paper:new Color(.57f,.65f,.65f),true);
         if(!active||listOpen)return false;
         var e=Event.current;
         bool click=e.type==EventType.MouseUp&&e.button==0&&rect.Contains(e.mousePosition);
@@ -213,6 +218,8 @@ public partial class FinderGame {
             Blit(veil,-padX,-padY,1280+padX*2,720+padY*2,Color.white);
             Icon(0,634,90,646,168);
             bool save=Get("save")==1;
+            if(!save&&Time.unscaledTime<resetNoticeUntil)
+                TextAt(T("Kayıt verileri sıfırlandı.","Save data reset."),711,260,460,32,18,mist,true);
             float y=save?274:296;
             if(save){
                 if(Choice(T("Devam Et","Continue"),y,941))Load(Get("level"),"resume");
@@ -265,7 +272,20 @@ public partial class FinderGame {
                 if(Setting(T("Ekran modu","Display mode"),Screen.fullScreen?T("Tam ekran","Full screen"):T("Pencere","Windowed"),430))
                     SetDisplay(Screen.width,!Screen.fullScreen);
                 ResolutionPicker();
-                if(Choice(T("Kaydet ve Dön","Save & Back"),581))Back();break;
+                if(Choice(T("Kaydet ve Dön","Save & Back"),565))Back();
+                if(Choice(T("Kayıt Verilerini Sıfırla","Reset Save Data"),630,size:19,w:320,warningAction:true))
+                    Show("reset");
+                break;
+            case "reset":
+                Line(T("Kayıt verileri sıfırlansın mı?","Reset save data?"),155,34,true);
+                Line(T("Kontrol noktan, açtığın bölümler ve yaprak rekorların silinecek.",
+                       "Your checkpoint, unlocked chapters and leaf records will be deleted."),235,21);
+                Line(T("Dil, ses ve ekran ayarların korunacak.",
+                       "Language, audio and display settings will stay the same."),274,19);
+                TextAt(T("Bu işlem geri alınamaz.","This cannot be undone."),220,326,840,39,19,coral,true);
+                if(Choice(T("Vazgeç","Cancel"),403))Back();
+                if(Choice(T("Evet, Sıfırla","Yes, Reset"),469,warningAction:true))ResetProgress();
+                break;
             case "levels":
                 Heading(T("Bölümler","Chapters"));
                 for(int i=0;i<3;i++){

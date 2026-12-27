@@ -76,8 +76,8 @@ public partial class FinderGame {
     }
     void LateUpdate(){
         float t=Time.unscaledTime,dt=Time.unscaledDeltaTime;
-        bool menu=screen=="menu"||screen=="settings"||screen=="levels"||screen=="credits"||screen=="confirm";
-        bool cover=menu&&(screen!="settings"||previous=="menu");
+        bool settings=screen=="settings"||screen=="reset";
+        bool cover=screen=="menu"||screen=="levels"||screen=="credits"||screen=="confirm"||(settings&&previous=="menu");
         float half=Mathf.Min(11.9f,(cover?3.32f:5.625f)*view.aspect);
         view.orthographicSize=half/view.aspect;
         float cx=Mathf.Clamp(pos.x+2.65f,half,layout.Length*30-half);
@@ -116,7 +116,7 @@ public partial class FinderGame {
             sun.intensity=Mathf.MoveTowards(sun.intensity,1.5f,dt*.33f);
             if(Random.value<dt*10)Burst(pos+Random.insideUnitCircle*4,amber,1);
         }
-        float mix=screen=="pause"||transition>0?.38f:screen=="settings"?.7f:1;
+        float mix=screen=="pause"||transition>0?.38f:settings?.7f:1;
         score.volume=Mathf.MoveTowards(score.volume,master*volume*mix,dt*1.9f);
         TickCues(dt);
         TourTick();
