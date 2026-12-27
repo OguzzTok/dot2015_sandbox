@@ -8,7 +8,7 @@ Guide Pip across three regions to recover the seeds of a dark forest. Hold the l
 
 ## Assignment 4 · Windows build
 
-**[Download The Finder v1.0.1 for Windows x64 (ZIP, 61.7 MB)](https://github.com/OguzzTok/dot2015_sandbox/releases/download/v1.0.1/The-Finder-Windows-x64.zip)** · [Release notes](https://github.com/OguzzTok/dot2015_sandbox/releases/tag/v1.0.1)
+**[Download The Finder v1.0.2 for Windows x64 (ZIP, 61.7 MB)](https://github.com/OguzzTok/dot2015_sandbox/releases/download/v1.0.2/The-Finder-Windows-x64.zip)** · [Release notes](https://github.com/OguzzTok/dot2015_sandbox/releases/tag/v1.0.2)
 
 Extract the entire ZIP and run **The Finder.exe**. Keep the data folder and DLLs beside the executable. Unity is not required to play.
 
@@ -51,7 +51,7 @@ Width runs from the first to the last terrain column, including jump gaps. Paint
 | R | Return to the last checkpoint |
 | Esc | Pause, view the illustrated controls or go back |
 
-Three hearts per attempt. Collect golden leaves for the chapter score. Pick up the large seed before entering the exit. The current chapter, checkpoint and leaves are stored locally. Restarting or selecting a chapter replaces the current checkpoint. Change Turkish / English in the main menu.
+Three hearts per attempt. Collect golden leaves for the chapter score. Pick up the large seed before entering the exit. The current chapter, checkpoint and leaves are stored locally. If you have a save, starting over or choosing a chapter asks for confirmation before replacing your checkpoint. Switching to another window pauses gameplay. Choose **Resume** to keep playing. Change Turkish / English in the main menu.
 
 ## Implementation
 
