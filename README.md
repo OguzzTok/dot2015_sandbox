@@ -8,7 +8,7 @@ Guide Pip across three regions to recover the seeds of a dark forest. Hold the l
 
 ## Assignment 4 · Windows build
 
-**[Download The Finder v1.0.0 for Windows x64 (ZIP, 61.8 MB)](https://github.com/OguzzTok/dot2015_sandbox/releases/download/v1.0.0/The-Finder-Windows-x64.zip)** · [Release notes](https://github.com/OguzzTok/dot2015_sandbox/releases/tag/v1.0.0)
+**[Download The Finder v1.0.1 for Windows x64 (ZIP, 61.7 MB)](https://github.com/OguzzTok/dot2015_sandbox/releases/download/v1.0.1/The-Finder-Windows-x64.zip)** · [Release notes](https://github.com/OguzzTok/dot2015_sandbox/releases/tag/v1.0.1)
 
 Extract the entire ZIP and run **The Finder.exe**. Keep the data folder and DLLs beside the executable. Unity is not required to play.
 
