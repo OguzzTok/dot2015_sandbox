@@ -200,7 +200,7 @@ public static class FinderBuild {
     public static void Build(){
         PlayerSettings.productName="The Finder";PlayerSettings.companyName="OguzzTok";
         PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Standalone,"com.oguzztok.thefinder");
-        PlayerSettings.bundleVersion="1.0.1";
+        PlayerSettings.bundleVersion="1.0.2";
         PlayerSettings.fullScreenMode=FullScreenMode.FullScreenWindow;
         PlayerSettings.defaultIsNativeResolution=false;
         PlayerSettings.defaultScreenWidth=1920;PlayerSettings.defaultScreenHeight=1080;

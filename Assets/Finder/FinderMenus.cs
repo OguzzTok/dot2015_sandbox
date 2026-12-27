@@ -12,6 +12,7 @@ public partial class FinderGame {
     static readonly int[] widths={960,1280,1600,1920};
     bool listOpen;
     int highlighted;
+    int pendingChapter=-1;
     const int ResolutionRow=5;
     void ResetFocus(){ pick=0; accept=listOpen=false; }
     static string Dimensions(int w)=>w+" × "+w*9/16;
@@ -65,12 +66,21 @@ public partial class FinderGame {
         if(k.enterKey.wasPressedThisFrame||k.spaceKey.wasPressedThisFrame)accept=true;
     }
     void Tick(){if(fx[6])sounds.PlayOneShot(fx[6],master*effects*.39f);}
+    void RequestStart(int index){
+        if(Get("save")!=1){Load(index,"new");return;}
+        pendingChapter=screen=="levels"?index:-1;
+        Show("confirm");
+    }
     void Back(){
         switch(screen){
             case "settings":
                 Set("displayWidth",Screen.width);Set("fullscreen",Screen.fullScreen?1:0);
                 SaveOptions();Show(previous);break;
-            case "credits":case "levels":case "confirm":Show("menu");break;
+            case "confirm":
+                Show(pendingChapter<0?"menu":"levels");
+                pick=pendingChapter<0?1:pendingChapter;
+                break;
+            case "credits":case "levels":Show("menu");break;
             case "pause":case "intro":Show("");break;
         }
     }
@@ -211,7 +221,7 @@ public partial class FinderGame {
                 TextAt(Titles[Mathf.Clamp(Get("level"),0,2)]+progress,721,y+42,440,28,16,mist);
                 y+=79;
             }
-            if(Choice(T("Yeni Oyun","New Game"),y,941)){if(save)Show("confirm");else Load(0,"new");}
+            if(Choice(T("Yeni Oyun","New Game"),y,941))RequestStart(0);
             if(Choice(T("Bölümler","Chapters"),y+54,941))Show("levels");
             if(Choice(T("Ayarlar","Settings"),y+108,941)){previous="menu";Show("settings");}
             if(Choice(T("Emeği Geçenler","Credits"),y+162,941))Show("credits");
@@ -229,10 +239,12 @@ public partial class FinderGame {
                 if(Choice(T("Yola Çık","Set Out"),482))Show("");
                 break;
             case "confirm":
-                Line(T("Baştan başlansın mı?","Start over?"),188,34,true);
+                Line(pendingChapter<0?T("Baştan başlansın mı?","Start over?"):Titles[pendingChapter],188,34,true);
                 Line(T("Son kontrol noktanın üzerine kaydedilecek.","This will replace your current checkpoint."),269,20);
                 if(Choice(T("Geri","Back"),364))Back();
-                if(Choice(T("Baştan Başla","Start Over"),432))Load(0,"new");break;
+                if(Choice(pendingChapter<0?T("Baştan Başla","Start Over"):T("Bölümü Başlat","Start Chapter"),432))
+                    Load(Mathf.Max(0,pendingChapter),"new");
+                break;
             case "pause":
                 Heading(Titles[chapter]);
                 if(Choice(T("Devam Et","Resume"),192))Show("");
@@ -258,10 +270,10 @@ public partial class FinderGame {
                 Heading(T("Bölümler","Chapters"));
                 for(int i=0;i<3;i++){
                     bool ok=Get("open")>=i;
-                    if(Choice(ok?Titles[i]:T("Kilitli","Locked"),213+i*83,640,ok))Load(i,"new");
+                    if(Choice(ok?Titles[i]:T("Kilitli","Locked"),213+i*83,640,ok))RequestStart(i);
                     if(Get("open")>i){Icon(1,847,224+i*83,25,25);TextAt(Get("best"+i).ToString(),878,218+i*83,44,37,18,mist);}
                 }
-                Line(T("Bölüm seçimi kayıt noktanı değiştirir.","Choosing a chapter replaces the current checkpoint."),476,17);
+                if(Get("save")==1)Line(T("Bölümü başlatırsan mevcut kayıt noktan değişir.","Starting a chapter replaces the current checkpoint."),476,17);
                 if(Choice(T("Geri","Back"),563))Back();break;
             case "credits":
                 Icon(0,369,75,566,147);

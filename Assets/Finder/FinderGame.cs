@@ -72,6 +72,11 @@ public partial class FinderGame : MonoBehaviour
         Set("time",(int)seconds);Set("lost",lost);
         PlayerPrefs.SetString(Key("leaves"),string.Join(",",leaves));PlayerPrefs.Save();
     }
+    void OnApplicationFocus(bool focused){
+        if(focused||!running||tour||!pip)return;
+        Save();
+        Show("pause");
+    }
     void OnApplicationQuit(){if(running||screen=="pause")Save();}
     void Message(string s){notice=s;messageTime=1.65f;}
     void Hit(bool fall,Relic hazard=null){
@@ -82,7 +87,7 @@ public partial class FinderGame : MonoBehaviour
         cause=fall?T("Düştün","You fell"):hazard.kind=="Thorn"?T("Diken","Thorns"):T("Gölge","Shadow");
         pip.hurt=1.45f;
         if(fall||hearts==0){
-            if(hearts==0)lost++;
+            lost++;
             ReturnToStone(false);
         }
     }
@@ -214,8 +219,12 @@ public partial class FinderGame : MonoBehaviour
                 case "Gate":
                     if(r.state==0&&puzzle=='C'){
                         bool on=groups[r.group].Any(a=>a.kind=="Beacon"&&a.timer>0);
-                        if(pos.x>p.x+.2f)Open(r,false);
-                        else {r.box.enabled=!on&&dx>.85f;}
+                        // Proximity may delay closing an open gate, never unlock a closed one.
+                        if(on)r.box.enabled=false;
+                        if(!r.box.enabled){
+                            if(pos.x>p.x+.2f)Open(r,false);
+                            else if(!on&&dx>.85f)r.box.enabled=true;
+                        }
                     }break;
                 case "Door":
                     if(dx<2.1f){
